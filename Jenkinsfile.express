@@ -34,39 +34,3 @@ pipeline {
     }
 }
 
-Jenkinsfile.flask:
-pipeline {
-    agent any
-
-    environment {
-        APP_DIR = '/var/www/apps/flask-backend/backend'
-    }
-
-    stages {
-        stage('Deploy Latest Code') {
-            steps {
-                sh 'mkdir -p /var/www/apps/flask-backend/backend'
-                sh 'cp -rf backend/* /var/www/apps/flask-backend/backend/'
-            }
-        }
-        stage('Install Flask Dependencies') {
-            steps {
-                dir("${APP_DIR}") {
-                    sh '/var/www/apps/flask-backend/venv/bin/pip install -r requirements.txt'
-                }
-            }
-        }
-        stage('Test Flask') {
-            steps {
-                dir("${APP_DIR}") {
-                    sh '/var/www/apps/flask-backend/venv/bin/python -m py_compile app.py'
-                }
-            }
-        }
-        stage('Restart Flask') {
-            steps {
-                sh 'pm2 restart flask-backend'
-            }
-        }
-    }
-}
